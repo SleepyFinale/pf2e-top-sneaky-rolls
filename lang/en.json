@@ -1,0 +1,18 @@
+{
+  "PF2ETSR": {
+    "Settings": {
+      "Enabled": {
+        "Name": "Auto-roll secret checks",
+        "Hint": "When a player using manual/physical dice makes a secret check, roll it digitally without prompting and send it blind to the GM."
+      },
+      "IncludeGM": {
+        "Name": "Also apply to GMs",
+        "Hint": "By default GM secret checks are left alone. Enable this if a GM also uses manual dice and wants secret checks auto-rolled."
+      },
+      "Debug": {
+        "Name": "Debug logging",
+        "Hint": "Log to the browser console (F12) whenever a roll is forced digital or a manual dice prompt opens, with a stack trace showing what opened it."
+      }
+    }
+  }
+}
