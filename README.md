@@ -28,6 +28,14 @@ If PF2e's metagame setting **"Show results of secret checks"** is on, secret che
 
 ## Why this happens
 
+### Older macros (e.g. PF2e Workbench's Recall Knowledge)
+
+PF2e Workbench's Recall Knowledge macro (and other macros written before Foundry v14) calls `skill.roll({ rollMode: "blindroll", createMessage: false })` for every Recall Knowledge skill, just to read the modifiers. It then rolls its own d20 and ignores those rolls. Foundry v14 renamed `rollMode` to `messageMode`, and PF2e 8.x only reads the new name. So the macro's "blind" request is silently dropped, PF2e treats the hidden rolls as public, and players on manual dice get prompted for rolls that are thrown away.
+
+This module translates the old `rollMode` values (`blindroll`, `gmroll`, `selfroll`, `publicroll`) to the new `messageMode` names before PF2e sees them. Those rolls are blind again, so no prompt appears.
+
+### Everything else
+
 PF2e already tells Foundry not to prompt on blind secret checks: `Check.roll` evaluates the roll with `allowInteractive: false`. If players still see the prompt, it is coming from somewhere else:
 
 - a change in how Foundry core v14 handles manual dice fulfillment, or

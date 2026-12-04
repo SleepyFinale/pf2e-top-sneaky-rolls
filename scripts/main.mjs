@@ -282,6 +282,65 @@ function patchPF2e() {
 }
 
 /* -------------------------------------------- */
+/*  Legacy macros: rollMode -> messageMode      */
+/* -------------------------------------------- */
+
+/**
+ * Foundry v13-era roll modes and their v14 message-mode names.
+ * Older macros (e.g. PF2e Workbench's Recall Knowledge macro) call
+ * `statistic.roll({ rollMode: "blindroll", ... })`. PF2e 8.x on Foundry v14 only
+ * reads `messageMode`, so the blind request is silently dropped, the check is
+ * treated as public, and players on manual dice get prompted.
+ */
+const LEGACY_ROLL_MODES = { publicroll: "public", gmroll: "gm", blindroll: "blind", selfroll: "self" };
+
+function mapLegacyRollMode(rollMode) {
+  if (typeof rollMode !== "string") return null;
+  const modes = CONFIG.ChatMessage?.modes;
+  const mapped = LEGACY_ROLL_MODES[rollMode] ?? rollMode;
+  if (modes && !(mapped in modes)) return null;
+  return mapped;
+}
+
+let statisticPatched = false;
+
+/**
+ * PF2e does not expose StatisticCheck, so find its prototype through any loaded
+ * actor's statistic (skills, perception, saves) and patch its roll method there.
+ */
+function patchStatisticCheck(actors) {
+  if (statisticPatched) return true;
+  for (const actor of actors ?? []) {
+    const stat = Object.values(actor?.skills ?? {})[0] ?? actor?.perception ?? actor?.saves?.fortitude;
+    const check = stat?.check;
+    if (!check || typeof check.roll !== "function") continue;
+
+    let proto = Object.getPrototypeOf(check);
+    while (proto && !Object.prototype.hasOwnProperty.call(proto, "roll")) proto = Object.getPrototypeOf(proto);
+    if (!proto) continue;
+
+    const original = proto.roll;
+    proto.roll = function (args = {}, ...rest) {
+      if (
+        isActive() && args && typeof args === "object" &&
+        args.messageMode === undefined && typeof args.rollMode === "string"
+      ) {
+        const messageMode = mapLegacyRollMode(args.rollMode);
+        if (messageMode) {
+          debug(`Mapped legacy rollMode "${args.rollMode}" to messageMode "${messageMode}"`, args);
+          args = { ...args, messageMode };
+        }
+      }
+      return original.call(this, args, ...rest);
+    };
+    statisticPatched = true;
+    debug("Patched StatisticCheck#roll for legacy rollMode support");
+    return true;
+  }
+  return false;
+}
+
+/* -------------------------------------------- */
 /*  Hooks                                       */
 /* -------------------------------------------- */
 
@@ -324,5 +383,20 @@ Hooks.once("setup", () => {
 });
 
 Hooks.once("ready", () => {
-  console.log(LOG, "Ready.", { libWrapper: !!globalThis.libWrapper, active: isActive() });
+  if (game.system.id === "pf2e" && !patchStatisticCheck(game.actors)) {
+    // No actor with statistics yet (e.g. an empty world): try again when one shows up.
+    const retry = (actor) => {
+      if (patchStatisticCheck([actor])) {
+        Hooks.off("createActor", retry);
+        Hooks.off("updateActor", retry);
+      }
+    };
+    Hooks.on("createActor", retry);
+    Hooks.on("updateActor", retry);
+  }
+  console.log(LOG, "Ready.", {
+    libWrapper: !!globalThis.libWrapper,
+    active: isActive(),
+    legacyRollModeSupport: statisticPatched,
+  });
 });

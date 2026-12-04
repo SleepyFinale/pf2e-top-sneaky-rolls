@@ -2,7 +2,7 @@
   "id": "pf2e-top-sneaky-rolls",
   "title": "PF2e Top Sneaky Rolls",
   "description": "Players who use manual/physical dice are no longer prompted to enter a roll for PF2e secret checks (Seek, Recall Knowledge, etc.). The check is rolled digitally and sent blind to the GM.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": [
     { "name": "SleepyFinale" }
   ],
@@ -32,7 +32,7 @@
   ],
   "url": "https://github.com/SleepyFinale/pf2e-top-sneaky-rolls",
   "manifest": "https://github.com/SleepyFinale/pf2e-top-sneaky-rolls/releases/latest/download/module.json",
-  "download": "https://github.com/SleepyFinale/pf2e-top-sneaky-rolls/releases/download/v1.0.0/module.zip",
+  "download": "https://github.com/SleepyFinale/pf2e-top-sneaky-rolls/releases/download/v1.1.0/module.zip",
   "bugs": "https://github.com/SleepyFinale/pf2e-top-sneaky-rolls/issues",
   "license": "LICENSE"
 }
