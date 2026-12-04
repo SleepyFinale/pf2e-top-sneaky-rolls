@@ -10,7 +10,7 @@ Normal checks are unchanged. Players are still prompted for physical dice on eve
 
 In Foundry, go to **Add-on Modules → Install Module** and paste this manifest URL:
 
-```
+```text
 https://github.com/SleepyFinale/pf2e-top-sneaky-rolls/releases/latest/download/module.json
 ```
 
@@ -19,7 +19,7 @@ Then enable **PF2e Top Sneaky Rolls** in your world under **Manage Modules**. [l
 ## Settings
 
 | Setting | Scope | Default | What it does |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Auto-roll secret checks | World | On | Main on/off switch. |
 | Also apply to GMs | World | Off | GMs are skipped by default. Turn this on if a GM also uses manual dice. |
 | Debug logging | Client | Off | Logs to the browser console (F12) whenever a roll is forced digital or a manual dice prompt opens. The log includes a stack trace showing what opened the prompt. |
